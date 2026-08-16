@@ -59,7 +59,7 @@ export default function BrowserView() {
 
       ws.onclose = () => {
         setStatus('disconnected');
-        toast.warning('Disconnected from browser');
+        toast.error('Disconnected from browser');
       };
 
     } catch (error) {
