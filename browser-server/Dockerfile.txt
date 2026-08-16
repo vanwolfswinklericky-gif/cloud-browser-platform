@@ -1,0 +1,36 @@
+FROM node:20-slim
+
+# Install system dependencies for Playwright
+RUN apt-get update && apt-get install -y \
+    wget \
+    gnupg \
+    libnss3 \
+    libatk-bridge2.0-0 \
+    libdrm2 \
+    libxkbcommon0 \
+    libgbm1 \
+    libasound2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set environment variables
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/render/.cache/ms-playwright
+ENV PROFILES_DIR=/var/data/profiles
+
+WORKDIR /app
+
+# Copy package files and install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Install Playwright and browsers
+RUN npx playwright install chromium
+
+# Copy application code
+COPY . .
+
+# Create profiles directory
+RUN mkdir -p /var/data/profiles
+
+EXPOSE 3001
+
+CMD ["npx", "tsx", "src/index.ts"]
