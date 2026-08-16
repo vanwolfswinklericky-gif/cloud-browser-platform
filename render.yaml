@@ -1,0 +1,34 @@
+services:
+  # Backend API Service
+  - type: web
+    name: cloud-browser-backend
+    runtime: node
+    plan: starter  # Change to 'free' for free tier (will spin down)
+    region: frankfurt
+    buildCommand: cd browser-server && npm install && npx playwright install chromium
+    startCommand: cd browser-server && npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: PROFILES_DIR
+        value: /var/data/profiles
+    disk:
+      name: browser-profiles
+      mountPath: /var/data/profiles
+      sizeGB: 10
+
+  # Frontend Service
+  - type: web
+    name: cloud-browser-frontend
+    runtime: node
+    plan: starter  # Change to 'free' for free tier
+    region: frankfurt
+    buildCommand: cd frontend && npm install && npm run build
+    startCommand: cd frontend && npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_BROWSER_SERVER
+        value: https://cloud-browser-backend.onrender.com
